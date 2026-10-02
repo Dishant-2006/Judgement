@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Judgement — Multiplayer Card Game</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/cards.css" />
+  <link rel="stylesheet" href="css/lobby.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Connection Status Pill -->
+    <div id="connection-status-pill" class="connection-pill">
+      <span id="connection-status-dot" class="status-dot"></span>
+      <span id="connection-status-text">Online</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 1: LANDING / HOME                   -->
+    <!-- ========================================== -->
+    <section id="screen-landing" class="screen active">
+      <div class="landing-container">
+        <!-- Main Landing Menu View -->
+        <div id="landing-view-main" class="landing-card">
+          <div class="game-logo">
+            <div class="logo-suits">
+              <span class="black">♠</span>
+              <span class="red">♦</span>
+              <span class="black">♣</span>
+              <span class="red">♥</span>
+            </div>
+            <h1 class="logo-title">Judgement</h1>
+          </div>
+
+          <div class="landing-menu">
+            <button id="btn-go-create" class="btn btn-primary">Create New Game 👑</button>
+            <button id="btn-go-join" class="btn btn-secondary">Join Existing Game 🎮</button>
+          </div>
+
+          <div class="landing-footer-links">
+            <button id="btn-rules-landing" class="btn-link">📖 Game Rules</button>
+            <button id="btn-settings-landing" class="btn-link">⚙ Settings</button>
+          </div>
+        </div>
+
+        <!-- Create Game Subview -->
+        <div id="landing-view-create" class="landing-card" style="display: none;">
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--gold); margin-bottom: 20px;">Host a Game</h2>
+          <form id="form-create-game" style="width: 100%;">
+            <div class="form-group">
+              <label for="create-player-name">Your Nickname</label>
+              <input type="text" id="create-player-name" class="form-input" placeholder="e.g. Dishant" maxlength="16" required autofocus autocomplete="off" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+              <button type="submit" class="btn btn-primary">Create Room 🚀</button>
+              <button type="button" id="btn-back-create" class="btn btn-secondary">Back</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Join Game Subview -->
+        <div id="landing-view-join" class="landing-card" style="display: none;">
+          <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--gold); margin-bottom: 20px;">Join a Game</h2>
+          <form id="form-join-game" style="width: 100%;">
+            <div class="form-group">
+              <label for="join-room-code">Room Code</label>
+              <input type="text" id="join-room-code" class="form-input" placeholder="5-letter code e.g. A7K29" maxlength="6" style="text-transform: uppercase; font-family: monospace; letter-spacing: 2px;" required autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label for="join-player-name">Your Nickname</label>
+              <input type="text" id="join-player-name" class="form-input" placeholder="e.g. Rahul" maxlength="16" required autocomplete="off" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+              <button type="submit" class="btn btn-primary">Join Room 🚪</button>
+              <button type="button" id="btn-back-join" class="btn btn-secondary">Back</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 2: LOBBY / WAITING ROOM             -->
+    <!-- ========================================== -->
+    <section id="screen-lobby" class="screen">
+      <div class="lobby-container">
+        <div class="lobby-header">
+          <h2 style="font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);">Waiting Room</h2>
+          <div id="btn-copy-room" class="room-code-badge" title="Click to copy room code">
+            <span class="room-code-title">Room Code</span>
+            <span id="lobby-room-code-display" class="room-code-value">-----</span>
+            <span class="room-code-hint">📋 Tap to copy code</span>
+          </div>
+        </div>
+
+        <div class="lan-info-card">
+          📡 <strong>Local Wi-Fi / Hotspot Play:</strong> Have friends on the same Wi-Fi/Hotspot connect to <strong class="lan-url-display">http://localhost:3000</strong> and enter this room code.
+          <button id="btn-copy-lan-url" class="btn btn-secondary" type="button" style="margin-top: 10px; padding: 6px 14px; font-size: 0.8rem; width: 100%;">
+            📋 Copy LAN URL
+          </button>
+        </div>
+
+        <div class="lobby-players-box">
+          <div class="lobby-players-title">
+            <span>Players in Room</span>
+            <span id="lobby-players-count">(0/8)</span>
+          </div>
+          <div id="lobby-player-list" class="player-chips-list">
+            <!-- Dynamically populated player chips -->
+          </div>
+        </div>
+
+        <div class="lobby-actions">
+          <!-- Game Length selector - only visible to host -->
+          <div id="lobby-game-length-section" style="display: none; width: 100%; margin-bottom: 12px;">
+            <label for="select-game-length" style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">
+              🎯 Game Length
+            </label>
+            <select id="select-game-length" class="form-input" style="width: 100%; padding: 10px 14px; font-size: 1rem; font-weight: 700; background: rgba(0,0,0,0.5); color: var(--gold); border: 1px solid var(--gold); border-radius: var(--radius-md); cursor: pointer;">
+              <!-- Options populated dynamically by lobby.js -->
+            </select>
+          </div>
+          <button id="btn-start-game" class="btn btn-primary" style="display: none;">Start Game ♠</button>
+          <div id="lobby-waiting-notice" style="text-align: center; font-size: 0.95rem; color: var(--text-muted); font-style: italic; display: none;">
+            Waiting for host to start the game...
+          </div>
+          <button id="btn-leave-lobby" class="btn btn-secondary">Leave Lobby</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCREEN 3: ACTIVE GAME TABLE                -->
+    <!-- ========================================== -->
+    <section id="screen-game" class="screen">
+      <div class="game-container">
+        <!-- Top HUD Header -->
+        <header class="game-header">
+          <div class="hud-left">
+            <div class="hud-pill">
+              <span class="hud-pill-title">Round</span>
+              <span id="hud-round-number" class="hud-pill-value">1 / 13</span>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-pill-title">Cards</span>
+              <span id="hud-cards-count" class="hud-pill-value">1</span>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div class="trump-badge">
+              <span class="hud-pill-title" style="color: var(--text-muted); margin-right: 4px;">TRUMP:</span>
+              <span id="hud-trump-symbol" class="trump-symbol black">♠</span>
+              <span id="hud-trump-name" class="trump-name">SPADES</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div id="audio-unlock-pill" class="audio-unlock-pill" style="display: none;" title="Enable game audio">
+              🎵 Enable Audio
+            </div>
+            <button id="btn-rules-game" class="icon-btn" title="View Game Rules">📖</button>
+            <button id="btn-settings-game" class="icon-btn" title="Settings">⚙</button>
+          </div>
+        </header>
+
+        <!-- Virtual Table Felt -->
+        <main id="table-felt" class="table-felt">
+          <!-- Opponent avatars positioned around table perimeter -->
+          <div id="opponents-layer" class="opponents-layer"></div>
+
+          <!-- Table Center Trick Play Area -->
+          <div id="trick-center" class="trick-center">
+            <div id="trick-lead-suit-indicator" class="trick-lead-suit-indicator" style="display: none;"></div>
+            <div id="trick-plays-container" class="trick-plays-container"></div>
+            <div id="trick-winner-banner" class="trick-winner-banner" style="display: none;"></div>
+          </div>
+
+          <!-- Ready / Hand Review Prompt Overlay on Table -->
+          <div id="ready-prompt-container" class="ready-prompt-container" style="display: none;">
+            <div class="ready-prompt-card">
+              <div class="ready-prompt-header">
+                <span id="ready-round-info" style="font-weight: 800; color: var(--gold);">Round 1 (1 Card)</span>
+              </div>
+              <div class="ready-prompt-desc">Inspect your cards below. When ready to bid, click:</div>
+              <button id="btn-player-ready" class="btn btn-primary btn-ready" type="button">👍 I'M READY</button>
+              <div id="ready-status-text" class="ready-status-text" style="display: none;">✓ Ready! Waiting for other players...</div>
+            </div>
+          </div>
+
+          <!-- Integrated Non-Blocking Bidding Table Panel (Hand remains 100% visible below) -->
+          <div id="bidding-panel-container" class="bidding-panel-container" style="display: none;">
+            <div class="bidding-panel-card">
+              <div class="bidding-panel-header">
+                <div class="bidding-header-info">
+                  <div id="bidding-round-title" class="bidding-round-title">Round Bidding</div>
+                  <div id="bidding-starting-player-info" class="bidding-starter-tag">👑 Starter: -</div>
+                </div>
+                <div class="bidding-total-badge">
+                  <span class="total-lbl">Total Bids:</span>
+                  <span id="bidding-current-total" class="total-val">0</span>
+                </div>
+              </div>
+
+              <!-- Clockwise Bidding Order Table / List -->
+              <div class="bidding-order-wrapper">
+                <div class="bidding-order-header">Bidding Order (Clockwise)</div>
+                <div id="bidding-table-body" class="bidding-player-chips">
+                  <!-- Dynamically populated bid status chips -->
+                </div>
+              </div>
+
+              <!-- Bidding Turn Announcement -->
+              <div id="bidding-turn-banner" class="bidding-turn-banner">
+                <div id="bidding-turn-prompt" class="bidding-turn-prompt">
+                  <span class="bidding-turn-dot"></span>
+                  <span id="bidding-turn-text">🎯 YOUR TURN TO BID</span>
+                </div>
+                <div id="bidding-waiting-name" class="bidding-waiting-text" style="display: none;">
+                  Waiting for player to bid...
+                </div>
+              </div>
+
+              <!-- Direct Bid Buttons [ 0 ] [ 1 ] ... [ N ] matching round cards -->
+              <div id="bidding-active-controls" class="bidding-active-controls">
+                <div class="bid-selector-heading">YOUR BID:</div>
+                <div id="bid-buttons-grid" class="bid-buttons-grid">
+                  <!-- Dynamically rendered buttons [0], [1], ... [N] -->
+                </div>
+                <div id="forbidden-bid-alert" class="forbidden-bid-alert" style="display: none;"></div>
+                <div class="bidding-actions">
+                  <button id="btn-confirm-bid" class="btn btn-primary btn-submit-bid" type="button" disabled>
+                    Submit Bid 🎯
+                  </button>
+                </div>
+              </div>
+
+              <!-- Submitted Bid Confirmation Display -->
+              <div id="bidding-submitted-badge" class="bidding-submitted-badge" style="display: none;">
+                ✓ BID SUBMITTED (<span id="bidding-submitted-val">0</span>)
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Live Current Points Scorecard (always visible during game) -->
+        <div id="live-scorecard" class="live-scorecard">
+          <div class="live-scorecard-title">🏆 Current Points</div>
+          <div id="live-scorecard-rows" class="live-scorecard-rows">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Dynamic Turn Status Banner -->
+        <div id="turn-banner" class="turn-banner">
+          Waiting for game...
+        </div>
+
+        <!-- Bottom Local Player Hand Dock -->
+        <footer class="player-hand-dock">
+          <div id="your-player-stats" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">
+            You — Bid: - | Won: 0 | Total: 0 pts
+          </div>
+          
+          <div id="hand-cards-row" class="hand-cards-row">
+            <!-- Cards populated dynamically -->
+          </div>
+
+          <div class="hand-actions-bar">
+            <button id="btn-play-card" class="btn btn-primary" disabled>Play Selected Card 🂠</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MODAL: ROUND RESULTS SCOREBOARD            -->
+    <!-- ========================================== -->
+    <div id="modal-round-result" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="round-result-title" class="modal-title">Round Results</h3>
+        </div>
+        <div class="modal-body">
+          <table class="scoreboard-table">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Bid</th>
+                <th>Won</th>
+                <th>Round</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="round-results-table-body">
+              <!-- Result rows -->
+            </tbody>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-next-round" class="btn btn-primary" style="width: 100%; display: none;">Next Round ➡</button>
+          <div id="round-result-waiting-notice" style="width: 100%; text-align: center; font-size: 0.9rem; color: var(--text-muted); font-style: italic;">
+            Waiting for host to proceed to next round...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: GAME OVER PODIUM                    -->
+    <!-- ========================================== -->
+    <div id="modal-game-over" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">🏆 Game Over</h3>
+        </div>
+        <div class="modal-body">
+          <div class="game-over-box">
+            <div class="trophy-icon">🏆</div>
+            <div id="game-over-winner-name" class="winner-names">Player 1</div>
+            <div id="game-over-winner-score" class="winner-score">Total: 120 pts</div>
+
+            <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-top: 8px; margin-bottom: 0; letter-spacing: 1px;">
+              Final Scorecard
+            </div>
+            <table class="scoreboard-table" style="margin-top: 8px;">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">Rank</th>
+                  <th>Player</th>
+                  <th style="text-align: right;">Final Score</th>
+                </tr>
+              </thead>
+              <tbody id="game-over-table-body">
+                <!-- Rankings -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-rematch" class="btn btn-primary" style="width: 100%; display: none;">Play Again 🔄</button>
+          <div id="game-over-waiting-notice" style="width: 100%; text-align: center; font-size: 0.9rem; color: var(--text-muted); font-style: italic;">
+            Waiting for host to start a rematch...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: RULES / HELP                        -->
+    <!-- ========================================== -->
+    <div id="modal-rules" class="modal-overlay">
+      <div class="modal-content" style="max-width: 560px;">
+        <div class="modal-header">
+          <h3 class="modal-title">Judgement Rules</h3>
+          <button class="modal-close" type="button">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="rules-content">
+            <div class="rule-item">
+              <div class="rule-title">1. Objective & Cards Per Round</div>
+              <div>The game starts with <strong>1 card</strong> per player in Round 1, increasing by 1 each round up to a maximum of <code>min(13, floor(52 / players))</code> cards.</div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-title">2. Trump Rotation</div>
+              <div>Trump suit rotates strictly in order: <strong>♠ Spades → ♦ Diamonds → ♣ Clubs → ♥ Hearts</strong>, repeating every 4 rounds.</div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-title">3. Starting Player Rotation</div>
+              <div>Round 1 picks a random starting player. In all subsequent rounds, the starting player moves strictly <strong>one position clockwise</strong> (independent of previous trick or round winners).</div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-title">4. Bidding Phase & No-Equal-Total Rule</div>
+              <div>Starting with the round starting player and proceeding clockwise, each player bids how many tricks they will win (between 0 and the round card count). <strong>Crucial Rule:</strong> The total sum of all bids <strong>cannot equal</strong> the number of cards in the round! The last bidder is forbidden from making the total equal.</div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-title">5. Following Suit & Winning Tricks</div>
+              <div>Players <strong>must follow the lead suit</strong> if they hold any cards of that suit. If they have none, they may play any card. Highest trump card wins; if no trump played, highest card of the lead suit wins (2 &lt; ... &lt; K &lt; A). Trick winner leads the next trick.</div>
+            </div>
+            <div class="rule-item">
+              <div class="rule-title">6. Scoring</div>
+              <div>Making your exact bid awards <strong>10 + bid</strong> points. Failing your bid (winning more or fewer tricks) earns <strong>0</strong> points. Player with the highest total score after the final round wins!</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-modal-close type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: SETTINGS & LAN INFO                 -->
+    <!-- ========================================== -->
+    <div id="modal-settings" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Settings ⚙</h3>
+          <button class="modal-close" type="button">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Ambient Music Toggle & Volume -->
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <span class="setting-name">🎵 Background Music</span>
+              <label class="switch">
+                <input type="checkbox" id="toggle-music" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="volume-slider-row">
+              <span class="volume-label">Music Volume</span>
+              <input type="range" id="slider-music-volume" min="0" max="100" value="35" class="volume-slider" />
+              <span id="label-music-volume" class="volume-value">35%</span>
+            </div>
+          </div>
+
+          <!-- Sound Effects Toggle & Volume -->
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <span class="setting-name">🔊 Sound Effects</span>
+              <label class="switch">
+                <input type="checkbox" id="toggle-sound" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="volume-slider-row">
+              <span class="volume-label">Effects Volume</span>
+              <input type="range" id="slider-sfx-volume" min="0" max="100" value="70" class="volume-slider" />
+              <span id="label-sfx-volume" class="volume-value">70%</span>
+            </div>
+          </div>
+
+          <!-- Visual Animations Toggle -->
+          <div class="setting-item">
+            <div class="setting-label-row">
+              <span class="setting-name">🎨 Visual Animations</span>
+              <label class="switch">
+                <input type="checkbox" id="toggle-animations" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- LAN Info Card -->
+          <div style="margin-top: 18px;">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">LAN Host URL</div>
+            <div class="lan-info-card" style="margin-bottom: 0;">
+              Share with friends on the same Wi-Fi / Hotspot:<br />
+              <strong class="lan-url-display" style="font-size: 1.1rem; color: var(--gold);">http://localhost:3000</strong>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-modal-close type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ACTIVITY LOG DRAWER                        -->
+    <!-- ========================================== -->
+    <div id="log-drawer" class="log-drawer">
+      <div id="log-header" class="log-header">
+        <span class="log-title">Game Log 📜</span>
+        <span style="font-size: 0.8rem; color: var(--gold);">▲ Toggle</span>
+      </div>
+      <div id="log-body" class="log-body">
+        <div class="log-entry" style="color: var(--text-muted); font-style: italic;">Welcome to Judgement!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.IO Client Library -->
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Application Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/lobby.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

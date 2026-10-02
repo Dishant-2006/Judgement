@@ -1,0 +1,927 @@
+/* ==========================================================================
+   Game Screen & Digital Card Table Styling
+   Deep emerald felt, gold accents, integrated non-blocking bidding panel,
+   tactile player seats, live scorecard, and responsive mobile layout.
+   ========================================================================== */
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  background: radial-gradient(circle at 50% 40%, #0e291a 0%, #061810 65%, #030d08 100%);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Header HUD
+   ========================================================================== */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: rgba(6, 18, 12, 0.9);
+  border-bottom: 1px solid rgba(216, 173, 50, 0.2);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.hud-left,
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-center {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hud-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-pill-title {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.hud-pill-value {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+/* Trump Display Badge */
+.trump-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 4px 14px;
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
+.trump-symbol {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.trump-symbol.red {
+  color: var(--card-red);
+}
+
+.trump-symbol.black {
+  color: #ffffff;
+}
+
+.trump-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+
+.audio-unlock-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(216, 173, 50, 0.15);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  animation: pulseAudioPill 2s infinite;
+  transition: all 0.2s;
+}
+
+.audio-unlock-pill:hover {
+  background: var(--gold);
+  color: #000;
+}
+
+@keyframes pulseAudioPill {
+  0%, 100% { box-shadow: 0 0 6px var(--gold-glow); }
+  50% { box-shadow: 0 0 14px var(--gold); }
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--text-main);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.08);
+}
+
+/* ==========================================================================
+   Virtual Table Felt
+   ========================================================================== */
+.table-felt {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 14px 6px;
+  border-radius: 36px;
+  border: 6px solid #1a442b;
+  box-shadow:
+    inset 0 0 80px rgba(0, 0, 0, 0.8),
+    inset 0 0 20px rgba(216, 173, 50, 0.15),
+    0 10px 30px rgba(0, 0, 0, 0.6);
+  background: radial-gradient(ellipse at 50% 50%, #174b2e 0%, #0f351f 60%, #092113 100%);
+  overflow: hidden;
+}
+
+/* Subtle ambient tabletop texture */
+.table-felt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 50% 50%, rgba(216, 173, 50, 0.04) 0%, transparent 70%);
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* Table Center Trick Play Area */
+.trick-center {
+  position: relative;
+  width: 280px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.trick-plays-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.trick-lead-suit-indicator {
+  position: absolute;
+  top: -26px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(216, 173, 50, 0.3);
+  padding: 3px 12px;
+  border-radius: 12px;
+  letter-spacing: 0.5px;
+}
+
+.trick-winner-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(10, 28, 18, 0.96);
+  border: 2px solid var(--gold);
+  padding: 10px 24px;
+  border-radius: 24px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--gold);
+  box-shadow: 0 0 25px var(--gold-glow);
+  z-index: 40;
+  animation: bannerPopIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  white-space: nowrap;
+}
+
+@keyframes bannerPopIn {
+  0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* ==========================================================================
+   Ready / Review Hand Prompt
+   ========================================================================== */
+.ready-prompt-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 45;
+  pointer-events: auto;
+  width: 90%;
+  max-width: 380px;
+}
+
+.ready-prompt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: rgba(8, 24, 15, 0.95);
+  border: 2px solid var(--gold);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), 0 0 20px var(--gold-glow);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  animation: promptFadeIn 0.3s ease-out;
+}
+
+@keyframes promptFadeIn {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.ready-prompt-desc {
+  font-size: 0.9rem;
+  color: #e8eee9;
+  line-height: 1.4;
+}
+
+.btn-ready {
+  padding: 12px 28px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border-radius: 24px;
+  box-shadow: 0 4px 16px var(--gold-glow);
+  transition: all 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.btn-ready:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 6px 24px var(--gold-glow);
+}
+
+.btn-ready:disabled {
+  background: rgba(216, 173, 50, 0.25);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  box-shadow: none;
+  cursor: default;
+}
+
+.ready-status-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gold);
+  font-style: italic;
+}
+
+/* ==========================================================================
+   INTEGRATED NON-BLOCKING BIDDING PANEL (Table Center)
+   Never covers or hides the player's cards in bottom dock!
+   ========================================================================== */
+.bidding-panel-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92%;
+  max-width: 440px;
+  max-height: 85%;
+  z-index: 35;
+  pointer-events: auto;
+  animation: biddingPanelIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+}
+
+@keyframes biddingPanelIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) translateY(0);
+  }
+}
+
+.bidding-panel-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(7, 22, 14, 0.96);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.8),
+    0 0 24px var(--gold-glow);
+  padding: 14px 18px;
+  backdrop-filter: blur(14px);
+  gap: 10px;
+  overflow: hidden;
+}
+
+.bidding-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(216, 173, 50, 0.25);
+  padding-bottom: 8px;
+}
+
+.bidding-round-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bidding-starter-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #e8eee9;
+  margin-top: 2px;
+}
+
+.bidding-total-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(216, 173, 50, 0.35);
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.bidding-total-badge .total-lbl {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bidding-total-badge .total-val {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+/* Bidding Order List */
+.bidding-order-wrapper {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+}
+
+.bidding-order-header {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.bidding-player-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 80px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.bidding-player-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.bidding-player-chip.is-current {
+  border-color: var(--gold);
+  background: rgba(216, 173, 50, 0.15);
+  box-shadow: 0 0 8px var(--gold-glow);
+}
+
+.bidding-player-chip.has-bid {
+  border-color: rgba(46, 204, 113, 0.4);
+}
+
+.chip-status {
+  font-weight: 800;
+  font-size: 0.75rem;
+}
+
+.chip-status.current {
+  color: var(--gold);
+}
+
+.chip-status.bid {
+  color: var(--success);
+}
+
+.chip-status.waiting {
+  color: var(--text-muted);
+}
+
+/* Turn Indicator Banner inside Bidding Panel */
+.bidding-turn-banner {
+  text-align: center;
+  padding: 4px 0;
+}
+
+.bidding-turn-prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bidding-turn-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+  animation: turnDotPulse 1.4s infinite;
+}
+
+@keyframes turnDotPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+.bidding-waiting-text {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Interactive Bid Buttons Grid */
+.bidding-active-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bid-selector-heading {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+
+.bid-buttons-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-height: 110px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.bid-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 2px solid rgba(216, 173, 50, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.bid-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.08);
+  border-color: var(--gold);
+  background: rgba(216, 173, 50, 0.2);
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
+.bid-btn.selected {
+  background: var(--gold) !important;
+  color: #061810 !important;
+  border-color: #ffffff !important;
+  transform: scale(1.12) !important;
+  box-shadow: 0 0 16px var(--gold) !important;
+}
+
+.bid-btn:disabled.forbidden {
+  opacity: 0.35;
+  border-color: var(--danger);
+  color: #e74c3c;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.forbidden-bid-alert {
+  background: rgba(231, 76, 60, 0.15);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  color: #ff9999;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.bidding-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-submit-bid {
+  width: 100%;
+  padding: 10px 20px;
+  font-size: 0.98rem;
+  border-radius: 20px;
+}
+
+.bidding-submitted-badge {
+  text-align: center;
+  background: rgba(46, 204, 113, 0.15);
+  border: 1px solid var(--success);
+  color: var(--success);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* ==========================================================================
+   Opponent Seats around Table Perimeter
+   ========================================================================== */
+.opponents-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.player-seat {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.3s ease;
+  z-index: 20;
+}
+
+.player-avatar-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(8, 22, 14, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  padding: 6px 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  min-width: 92px;
+  transition: all 0.3s ease;
+}
+
+.player-seat.active-turn .player-avatar-box {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px var(--gold-glow);
+  animation: seatTurnPulse 1.6s infinite alternate;
+}
+
+@keyframes seatTurnPulse {
+  0% { transform: scale(1); box-shadow: 0 0 12px var(--gold-glow); }
+  100% { transform: scale(1.04); box-shadow: 0 0 22px var(--gold); }
+}
+
+.player-seat-name {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-main);
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-stats-row {
+  display: flex;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.stat-badge {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.stat-badge.bid {
+  color: var(--gold);
+}
+
+.stat-badge.won {
+  color: var(--success);
+}
+
+.opponent-cards-fan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-card-back {
+  width: 22px;
+  height: 32px;
+  background: linear-gradient(135deg, #1b3d6c 25%, #102644 100%);
+  border: 1px solid #ffffff;
+  border-radius: 3px;
+  margin-left: -14px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.mini-card-back:first-child {
+  margin-left: 0;
+}
+
+/* Seating Presets around Table */
+.seat-top { top: 10px; left: 50%; transform: translateX(-50%); }
+.seat-top-left { top: 16px; left: 18%; transform: translateX(-50%); }
+.seat-top-right { top: 16px; left: 82%; transform: translateX(-50%); }
+.seat-left { top: 50%; left: 14px; transform: translateY(-50%); }
+.seat-right { top: 50%; right: 14px; transform: translateY(-50%); }
+.seat-bottom-left { bottom: 16px; left: 18%; transform: translateX(-50%); }
+.seat-bottom-right { bottom: 16px; left: 82%; transform: translateX(-50%); }
+
+/* ==========================================================================
+   Live Current Points Scorecard Strip
+   ========================================================================== */
+.live-scorecard {
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  background: rgba(6, 18, 12, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 5px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.live-scorecard::-webkit-scrollbar {
+  display: none;
+}
+
+.live-scorecard-title {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-right: 14px;
+  flex-shrink: 0;
+}
+
+.live-scorecard-rows {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  align-items: center;
+}
+
+.live-score-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.3s;
+}
+
+.live-score-row.live-score-leader {
+  color: var(--gold);
+}
+
+.live-score-name {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-score-pts {
+  font-weight: 900;
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Turn Status Notice Bar
+   ========================================================================== */
+.turn-banner {
+  background: rgba(0, 0, 0, 0.65);
+  color: var(--text-main);
+  text-align: center;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.turn-banner.your-turn {
+  background: linear-gradient(90deg, transparent, rgba(216, 173, 50, 0.32), transparent);
+  color: var(--gold);
+  animation: glowTurnBanner 1.6s infinite alternate;
+}
+
+@keyframes glowTurnBanner {
+  0% { opacity: 0.9; }
+  100% { opacity: 1; text-shadow: 0 0 12px var(--gold); }
+}
+
+/* ==========================================================================
+   Bottom Player Hand Dock
+   ========================================================================== */
+.player-hand-dock {
+  background: rgba(5, 16, 11, 0.95);
+  border-top: 2px solid rgba(216, 173, 50, 0.25);
+  padding: 10px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  flex-shrink: 0;
+}
+
+.hand-cards-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  max-width: 950px;
+  overflow-x: auto;
+  padding: 6px 12px 2px;
+  scrollbar-width: thin;
+}
+
+.hand-cards-row::-webkit-scrollbar {
+  height: 4px;
+}
+
+.hand-cards-row::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+.hand-actions-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ==========================================================================
+   Mobile Responsiveness (Phones, Tablets & Small Viewports)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .table-felt {
+    margin: 6px 8px 4px;
+    border-width: 4px;
+    border-radius: 24px;
+  }
+  .bidding-panel-container {
+    width: 94%;
+    max-width: 380px;
+  }
+  .bidding-panel-card {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .bid-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+    border-radius: 8px;
+  }
+  .player-seat-name {
+    max-width: 75px;
+    font-size: 0.75rem;
+  }
+  .player-avatar-box {
+    min-width: 74px;
+    padding: 4px 8px;
+  }
+  .player-hand-dock {
+    padding: 8px 10px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .game-header {
+    padding: 6px 10px;
+  }
+  .hud-pill-value {
+    font-size: 0.92rem;
+  }
+  .trump-badge {
+    padding: 3px 10px;
+  }
+  .trump-symbol {
+    font-size: 1.15rem;
+  }
+  .trump-name {
+    font-size: 0.75rem;
+  }
+  .bidding-round-title {
+    font-size: 0.92rem;
+  }
+  .bidding-panel-card {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .bidding-player-chips {
+    max-height: 55px;
+  }
+  .bid-buttons-grid {
+    gap: 5px;
+    max-height: 85px;
+  }
+  .bid-btn {
+    width: 35px;
+    height: 35px;
+    font-size: 1.02rem;
+  }
+  .live-scorecard {
+    padding: 3px 8px;
+  }
+  .live-score-row {
+    font-size: 0.72rem;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .bidding-panel-container,
+  .ready-prompt-card,
+  .trick-winner-banner,
+  .audio-unlock-pill,
+  .player-seat.active-turn .player-avatar-box,
+  .turn-banner.your-turn,
+  .bidding-turn-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Disabled animations toggle */
+body.animations-disabled * {
+  animation: none !important;
+  transition: none !important;
+}
