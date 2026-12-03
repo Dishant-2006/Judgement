@@ -31,6 +31,7 @@ class Game {
     this.currentRound = null;
     this.roundHistory = [];
     this.winner = null;
+    this.earlyEnd = null;
   }
 
   get playerCount() {
@@ -247,6 +248,26 @@ class Game {
     };
   }
 
+  /** Ends an active game early at the request of its current host. */
+  endEarly(requestingPlayerId) {
+    const requester = this.getPlayerById(requestingPlayerId);
+    if (!requester || !requester.isHost) {
+      throw new Error("Only the host can end the game early.");
+    }
+    if (this.phase !== GAME_PHASES.ROUND_ACTIVE && this.phase !== GAME_PHASES.ROUND_RESULT) {
+      throw new Error("Only an active game can be ended early.");
+    }
+
+    this.earlyEnd = {
+      endedBy: { id: requester.id, name: requester.name },
+      completedRounds: this.roundHistory.length,
+      totalRounds: this.totalRounds,
+    };
+    this.winner = null;
+    this.phase = GAME_PHASES.GAME_OVER;
+    return this.earlyEnd;
+  }
+
   /**
    * Resets the game for a rematch with the same connected players.
    * @param {string} requestingPlayerId
@@ -261,6 +282,7 @@ class Game {
     this.roundHistory = [];
     this.currentRound = null;
     this.winner = null;
+    this.earlyEnd = null;
     this.totalRounds = 0;
     this.roundNumber = 0;
     this.phase = GAME_PHASES.LOBBY;
@@ -394,6 +416,7 @@ class Game {
       players: publicPlayers,
       round: roundData,
       winner: this.winner,
+      earlyEnd: this.earlyEnd,
       yourPlayer: requestingPlayer ? requestingPlayer.toPrivateJSON() : null,
     };
   }

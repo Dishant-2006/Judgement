@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Judgement — Multiplayer Card Game</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   
@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/lobby.css" />
   <link rel="stylesheet" href="css/game.css" />
   <link rel="stylesheet" href="css/modal.css" />
+  <link rel="stylesheet" href="css/redesign.css" />
 </head>
 <body>
   <div id="app">
@@ -408,6 +409,7 @@
           <button class="modal-close" type="button">&times;</button>
         </div>
         <div class="modal-body">
+          <button id="settings-end-game-action" class="btn btn-danger end-game-settings-action" type="button" style="display: none;">End Game Early</button>
           <!-- Ambient Music Toggle & Volume -->
           <div class="setting-item">
             <div class="setting-label-row">
@@ -462,6 +464,42 @@
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary" data-modal-close type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-confirm-end-game" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-end-game-title">
+      <div class="modal-content end-game-confirm-card">
+        <div class="modal-header"><h3 id="confirm-end-game-title" class="modal-title">End Game?</h3></div>
+        <div class="modal-body">
+          <p>Are you sure you want to end this game before all rounds are completed? The current game will be closed for all players.</p>
+        </div>
+        <div class="modal-footer end-game-confirm-actions">
+          <button class="btn btn-secondary" data-modal-close type="button">Continue Playing</button>
+          <button id="btn-confirm-end-game" class="btn btn-danger" type="button">End Game</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-early-end" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="early-end-title">
+      <div class="modal-content">
+        <div class="modal-header"><h3 id="early-end-title" class="modal-title">Game Ended Early</h3></div>
+        <div class="modal-body">
+          <div class="early-end-results">
+            <p id="early-end-summary"></p>
+            <p id="early-end-leader" class="early-end-leader"></p>
+            <div class="early-end-table-wrap">
+              <table class="scoreboard-table">
+                <thead><tr><th>Place</th><th>Player</th><th>Current Score</th></tr></thead>
+                <tbody id="early-end-table-body"></tbody>
+              </table>
+            </div>
+            <p class="early-end-footnote">These are current standings, not a final game result. Unfinished rounds add no score.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-early-rematch" class="btn btn-primary" type="button" style="display: none;">Start a Rematch</button>
+          <div id="early-end-waiting-notice" class="early-end-waiting">Waiting for the host to start a rematch...</div>
         </div>
       </div>
     </div>

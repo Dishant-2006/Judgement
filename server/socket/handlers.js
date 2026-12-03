@@ -461,7 +461,7 @@ function registerSocketHandlers(io) {
         // If trick completed, resolve it with a timed delay
         if (result.trickComplete) {
           setTimeout(() => {
-            if (!rooms.has(roomCode)) return;
+            if (!rooms.has(roomCode) || game.earlyEnd) return;
 
             const trickResolution = game.resolveCurrentTrick();
             const winnerPlayer = game.getPlayerById(trickResolution.winnerId);
@@ -482,7 +482,7 @@ function registerSocketHandlers(io) {
             if (trickResolution.roundComplete) {
               // Round complete
               setTimeout(() => {
-                if (!rooms.has(roomCode)) return;
+                if (!rooms.has(roomCode) || game.earlyEnd) return;
 
                 console.log(
                   `[ROOM ${roomCode}] Round ${game.roundNumber} finished.`,
@@ -499,7 +499,7 @@ function registerSocketHandlers(io) {
             } else {
               // Start next trick with winner
               setTimeout(() => {
-                if (!rooms.has(roomCode)) return;
+                if (!rooms.has(roomCode) || game.phase === GAME_PHASES.GAME_OVER) return;
                 game.startNextTrick(trickResolution.winnerId);
                 broadcastGameState(io, game);
               }, 1800);
@@ -508,6 +508,26 @@ function registerSocketHandlers(io) {
         }
       } catch (err) {
         console.error("playCard error:", err);
+        if (callback) callback({ success: false, error: err.message });
+      }
+    });
+
+    /** END GAME EARLY (Host only) */
+    socket.on("endGameEarly", ({ roomCode }, callback) => {
+      try {
+        const targetRoomCode = (roomCode || currentRoomCode || "")
+          .trim()
+          .toUpperCase();
+        const game = rooms.get(targetRoomCode);
+        if (!game) {
+          return callback && callback({ success: false, error: "Game not found." });
+        }
+
+        const ended = game.endEarly(currentPlayerId);
+        io.to(targetRoomCode).emit("gameEndedEarly", ended);
+        broadcastGameState(io, game);
+        if (callback) callback({ success: true, ended });
+      } catch (err) {
         if (callback) callback({ success: false, error: err.message });
       }
     });

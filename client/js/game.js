@@ -58,10 +58,17 @@ class GameController {
   renderGame(state) {
     this.lastState = state;
     this.currentRoomCode = state.roomCode;
+    window.uiController.currentRoomCode = state.roomCode;
     const yourPlayer = state.yourPlayer;
     const round = state.round;
 
     if (!yourPlayer) return;
+
+    const endGameAction = document.getElementById("settings-end-game-action");
+    if (endGameAction) {
+      endGameAction.style.display =
+        yourPlayer.isHost && state.gamePhase !== "GAME_OVER" ? "flex" : "none";
+    }
 
     // 0. Inform sound manager to evaluate transitions for sound effects without duplication
     window.soundManager.handleStateTransitions(state);
@@ -179,6 +186,9 @@ class GameController {
       if (!roundModalActive) {
         window.uiController.showRoundResultsModal(state);
       }
+    } else if (state.gamePhase === "GAME_OVER" && state.earlyEnd) {
+      window.uiController.hideBiddingPanel();
+      window.uiController.showEarlyEndModal(state);
     } else if (state.gamePhase === "GAME_OVER" && state.winner) {
       window.uiController.hideBiddingPanel();
       window.uiController.closeModal("modal-round-result");

@@ -59,6 +59,7 @@ class SocketClient {
       "roundStarted",
       "roundCompleted",
       "gameReset",
+      "gameEndedEarly",
     ];
 
     forwardEvents.forEach((evt) => {
@@ -195,6 +196,12 @@ class SocketClient {
   requestRematch(roomCode) {
     return new Promise((resolve) => {
       this.socket.emit("requestRematch", { roomCode }, resolve);
+    });
+  }
+
+  endGameEarly(roomCode) {
+    return new Promise((resolve) => {
+      this.socket.emit("endGameEarly", { roomCode }, resolve);
     });
   }
 

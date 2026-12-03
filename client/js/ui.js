@@ -157,6 +157,42 @@ class UIController {
       });
     }
 
+    const endGameEntry = document.getElementById("settings-end-game-action");
+    if (endGameEntry) {
+      endGameEntry.addEventListener("click", () => {
+        this.closeModal("modal-settings");
+        this.openModal("modal-confirm-end-game");
+      });
+    }
+
+    const confirmEndGame = document.getElementById("btn-confirm-end-game");
+    if (confirmEndGame) {
+      confirmEndGame.addEventListener("click", async () => {
+        if (!this.currentRoomCode || confirmEndGame.disabled) return;
+        confirmEndGame.disabled = true;
+        const res = await window.socketClient.endGameEarly(this.currentRoomCode);
+        if (!res || !res.success) {
+          this.showToast((res && res.error) || "Could not end the game", "error");
+          confirmEndGame.disabled = false;
+          return;
+        }
+        this.closeModal("modal-confirm-end-game");
+      });
+    }
+
+    const earlyRematch = document.getElementById("btn-early-rematch");
+    if (earlyRematch) {
+      earlyRematch.addEventListener("click", async () => {
+        if (!this.currentRoomCode || earlyRematch.disabled) return;
+        earlyRematch.disabled = true;
+        const res = await window.socketClient.requestRematch(this.currentRoomCode);
+        if (!res || !res.success) {
+          this.showToast((res && res.error) || "Could not start a rematch", "error");
+          earlyRematch.disabled = false;
+        }
+      });
+    }
+
     // Settings Modal Controls
     this.setupSettingsControls();
 
@@ -618,6 +654,61 @@ class UIController {
     }
 
     this.openModal("modal-game-over");
+  }
+
+  showEarlyEndModal(state) {
+    this.currentRoomCode = state.roomCode;
+    this.hideBiddingPanel();
+    this.closeModal("modal-round-result");
+    this.closeModal("modal-game-over");
+
+    const endInfo = state.earlyEnd || {};
+    const completed = Number.isInteger(endInfo.completedRounds) ? endInfo.completedRounds : 0;
+    const total = Number.isInteger(endInfo.totalRounds) ? endInfo.totalRounds : state.totalRounds;
+    const summary = document.getElementById("early-end-summary");
+    if (summary) {
+      const endedBy = endInfo.endedBy && endInfo.endedBy.name;
+      summary.innerText = `The game ended before all planned rounds were completed. ${completed} of ${total} rounds completed${endedBy ? `; ended by ${endedBy}` : ""}.`;
+    }
+
+    const ordered = [...(state.players || [])].sort((a, b) => b.totalScore - a.totalScore);
+    const leaderName = document.getElementById("early-end-leader");
+    if (leaderName) {
+      if (!ordered.length) leaderName.innerText = "No standings available";
+      else {
+        const leaders = ordered.filter((player) => player.totalScore === ordered[0].totalScore);
+        leaderName.innerText = `${leaders.map((player) => player.name).join(" & ")} leading at the time the game ended`;
+      }
+    }
+
+    const rows = document.getElementById("early-end-table-body");
+    if (rows) {
+      rows.innerHTML = "";
+      ordered.forEach((player, index) => {
+        const row = document.createElement("tr");
+        const rank = document.createElement("td");
+        const name = document.createElement("td");
+        const score = document.createElement("td");
+        rank.innerText = String(index + 1);
+        name.innerText = player.name;
+        score.innerText = `${player.totalScore} pts`;
+        row.append(rank, name, score);
+        rows.appendChild(row);
+      });
+    }
+
+    const rematch = document.getElementById("btn-early-rematch");
+    const waiting = document.getElementById("early-end-waiting-notice");
+    const isHost = Boolean(state.yourPlayer && state.yourPlayer.isHost);
+    if (rematch) {
+      rematch.style.display = isHost ? "inline-flex" : "none";
+      rematch.disabled = false;
+    }
+    if (waiting) {
+      waiting.style.display = isHost ? "none" : "block";
+      waiting.innerText = "Waiting for the host to start a rematch...";
+    }
+    this.openModal("modal-early-end");
   }
 }
 
