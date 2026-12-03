@@ -238,8 +238,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .toast.success { border-left-color: #79b48b; }
 .connection-pill { bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; color: #f4eedf; background: #1b2a21; border-color: rgba(198,161,91,.2); }
 .status-dot { box-shadow: none; }
-.log-drawer { color: #f2ead8; background: rgba(35,53,43,.98); border-color: rgba(198,161,91,.22); }
-
 @media (max-width: 1024px) {
   .live-scorecard { overflow-x: auto; }
   .player-avatar-box { min-width: 96px; }

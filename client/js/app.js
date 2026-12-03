@@ -24,15 +24,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 3. Socket Notification Handlers for Audio, Animations & Activity Log
+  // 3. Socket notification handlers for audio, animations, and user feedback.
   window.socketClient.on("playerJoined", (data) => {
     window.uiController.showToast(`${data.name} joined the room!`, "info");
-    window.uiController.addLogEntry(`👋 ${data.name} joined`);
   });
 
   window.socketClient.on("playerDisconnected", (data) => {
     window.uiController.showToast(`⚠ ${data.name} disconnected`, "error");
-    window.uiController.addLogEntry(`⚠ ${data.name} disconnected`);
   });
 
   window.socketClient.on("gameStarted", (data) => {
@@ -42,13 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
       `Game started! Trump is ${data.trumpSuit} (Starter: ${data.startingPlayerName || "Player"})`,
       "success",
     );
-    window.uiController.addLogEntry(
-      `🚀 Game started! Trump: ${data.trumpSuit}, Starter: ${data.startingPlayerName || "Player"}`,
-    );
-  });
-
-  window.socketClient.on("playerReady", (data) => {
-    window.uiController.addLogEntry(`👍 ${data.playerName} is ready`);
   });
 
   window.socketClient.on("biddingStarted", (data) => {
@@ -56,28 +47,14 @@ document.addEventListener("DOMContentLoaded", () => {
       `🎯 Bidding started! ${data.firstBidderName} bids first`,
       "info",
     );
-    window.uiController.addLogEntry(
-      `🎯 Bidding begins. First bidder: ${data.firstBidderName}`,
-    );
-  });
-
-  window.socketClient.on("bidAccepted", (data) => {
-    window.uiController.addLogEntry(`🎯 ${data.playerName} bid ${data.bid}`);
   });
 
   window.socketClient.on("cardPlayed", (data) => {
     window.soundManager.playCard();
-    window.uiController.addLogEntry(
-      `🂠 ${data.playerName} played ${data.card.symbol}${data.card.rank}`,
-    );
   });
 
   window.socketClient.on("trickCompleted", (data) => {
     window.soundManager.playTrickWin();
-    window.uiController.addLogEntry(
-      `👑 ${data.winnerName} won the trick with ${data.winningCard.symbol}${data.winningCard.rank}`,
-    );
-
     // 1. Highlight the winning card on the table
     if (data.winningCard && data.winningCard.id) {
       const winningWrapper = document.getElementById(`trick-card-${data.winningCard.id}`);
@@ -115,14 +92,10 @@ document.addEventListener("DOMContentLoaded", () => {
       `Round ${data.roundNumber} started (${data.cardsPerPlayer} Cards, Trump: ${data.trumpSuit}, Starter: ${data.startingPlayerName || "Player"})`,
       "info",
     );
-    window.uiController.addLogEntry(
-      `--- Round ${data.roundNumber} (${data.cardsPerPlayer} Cards, Trump: ${data.trumpSuit}, Starter: ${data.startingPlayerName || "Player"}) ---`,
-    );
   });
 
   window.socketClient.on("roundCompleted", (data) => {
     window.soundManager.playRoundComplete();
-    window.uiController.addLogEntry(`⭐ Round ${data.roundNumber} complete!`);
   });
 
   window.socketClient.on("gameReset", () => {
@@ -130,7 +103,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.uiController.closeModal("modal-round-result");
     window.uiController.hideBiddingPanel();
     window.uiController.showToast("Game has been reset for a rematch!", "info");
-    window.uiController.addLogEntry("🔄 Rematch started!");
   });
 });
 

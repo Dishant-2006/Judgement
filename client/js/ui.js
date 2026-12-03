@@ -8,7 +8,6 @@ class UIController {
     this.maxBidAllowed = 0;
     this.forbiddenBid = null;
     this.currentRoomCode = null;
-    this.logOpen = false;
     this.hasSubmittedBidThisRound = false;
     this.lastBiddingRound = null;
   }
@@ -196,14 +195,6 @@ class UIController {
     // Settings Modal Controls
     this.setupSettingsControls();
 
-    // Activity log toggle
-    const logHeader = document.getElementById("log-header");
-    if (logHeader) {
-      logHeader.addEventListener("click", () => {
-        this.toggleActivityLog();
-      });
-    }
-
     // Fetch server LAN info
     this.fetchServerInfo();
   }
@@ -326,25 +317,6 @@ class UIController {
     if (modal) {
       modal.classList.remove("active");
     }
-  }
-
-  toggleActivityLog() {
-    const drawer = document.getElementById("log-drawer");
-    if (drawer) {
-      this.logOpen = !this.logOpen;
-      drawer.classList.toggle("open", this.logOpen);
-    }
-  }
-
-  addLogEntry(message) {
-    const body = document.getElementById("log-body");
-    if (!body) return;
-
-    const entry = document.createElement("div");
-    entry.className = "log-entry";
-    entry.innerText = message;
-    body.appendChild(entry);
-    body.scrollTop = body.scrollHeight;
   }
 
   /* ========================================================================= */
