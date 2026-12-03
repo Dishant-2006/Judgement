@@ -2,6 +2,10 @@
  * Socket.IO client manager with automatic session reconnection.
  */
 
+window.JUDGEMENT_BACKEND_URL =
+  window.JUDGEMENT_BACKEND_URL ||
+  window.JudgementDeployment.selectBackendUrl(window.location);
+
 class SocketClient {
   constructor() {
     this.socket = null;
@@ -11,12 +15,13 @@ class SocketClient {
   }
 
   init() {
-    // Connect to same host/origin without hardcoding localhost
-    this.socket = io({
+    // Local Express and deployed Render endpoints are selected once above.
+    this.socket = io(window.JUDGEMENT_BACKEND_URL, {
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
+      transports: ["websocket", "polling"],
     });
 
     this.socket.on("connect", () => {

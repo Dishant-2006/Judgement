@@ -169,6 +169,10 @@ Copy `.env.example` to `.env` to customize runtime settings:
 # Server Port (default 3000)
 PORT=3000
 
+# Vercel frontend origin(s), comma-separated. Set after Vercel gives the project its domain.
+# Example: FRONTEND_URL=https://your-project.vercel.app
+FRONTEND_URL=
+
 # Scoring Mode: "exactBid" (default: 10 + bid if won == bid else 0), "penalty", or "simple"
 SCORING_MODE=exactBid
 
@@ -199,13 +203,29 @@ $env:PORT=8080; npm start
 
 ---
 
-## 🌐 Public Internet Deployment
+## 🌐 Vercel + Render Deployment
 
-The application is fully prepared for cloud deployment (Render, Railway, Fly.io, Heroku, DigitalOcean, VPS, Docker):
+The client is a static site in `client/`; `vercel.json` publishes that directory. Socket.IO and `/api/info` use the Render backend at `https://judgement-backend-68ms.onrender.com`.
 
-- Set `PORT` environment variable according to host specifications.
-- The frontend dynamically binds to `window.location.origin` without any hardcoded `localhost` references.
-- Health monitoring endpoint available at `GET /health`.
+### Vercel frontend
+
+1. Import this repository into Vercel.
+2. Use the repository root as the project root. The checked-in `vercel.json` sets the static output directory to `client`.
+3. No build command is needed for the vanilla HTML, CSS, and JavaScript client.
+4. After the first deployment, copy the assigned production origin (scheme and hostname only).
+
+### Render backend
+
+1. Deploy the repository as a Node web service with `npm install` as the install command and `npm start` as the start command.
+2. Render provides `PORT`; the server listens on `0.0.0.0`.
+3. Add `FRONTEND_URL` to the Render environment after the Vercel domain is assigned. Use the exact origin, for example `https://your-project.vercel.app`. Multiple approved origins can be comma-separated. Invalid values stop the backend at startup so they can be corrected.
+4. A blank `FRONTEND_URL` temporarily allows all browser origins to bootstrap the first Vercel deployment. Set it in Render before production use. Once configured, Socket.IO polling, WebSocket upgrades, and `/api/info` allow only configured Vercel origins plus local development origins.
+5. Requests without an `Origin` header are treated as non-browser clients for CORS handling; a missing header does not authenticate the caller. No credentials are enabled.
+6. Confirm the backend at `https://judgement-backend-68ms.onrender.com/health` and `/api/info`.
+
+`FRONTEND_URL` is intentionally left blank in `.env.example` because the Vercel domain is not known yet. The browser client uses the local same-origin server when opened at localhost on port 3000, and Render for Live Server or deployed Vercel sites. The Socket.IO client bundle is served from `client/vendor/` so Vercel does not depend on the Express `/socket.io/socket.io.js` route. To change the backend endpoint, update `DEPLOYED_BACKEND_URL` in `client/js/deployment.js`.
+
+Health monitoring is available at `GET /health`.
 
 ---
 

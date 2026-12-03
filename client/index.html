@@ -104,9 +104,9 @@
         </div>
 
         <div class="lan-info-card">
-          📡 <strong>Local Wi-Fi / Hotspot Play:</strong> Have friends on the same Wi-Fi/Hotspot connect to <strong class="lan-url-display">http://localhost:3000</strong> and enter this room code.
+          📡 <strong>Share this game:</strong> Have friends open <strong class="lan-url-display">Loading game link…</strong> and enter this room code.
           <button id="btn-copy-lan-url" class="btn btn-secondary" type="button" style="margin-top: 10px; padding: 6px 14px; font-size: 0.8rem; width: 100%;">
-            📋 Copy LAN URL
+            📋 Copy Game Link
           </button>
         </div>
 
@@ -455,10 +455,10 @@
 
           <!-- LAN Info Card -->
           <div style="margin-top: 18px;">
-            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">LAN Host URL</div>
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Game Link</div>
             <div class="lan-info-card" style="margin-bottom: 0;">
-              Share with friends on the same Wi-Fi / Hotspot:<br />
-              <strong class="lan-url-display" style="font-size: 1.1rem; color: var(--gold);">http://localhost:3000</strong>
+              Share this link with friends:<br />
+              <strong class="lan-url-display" style="font-size: 1.1rem; color: var(--gold);">Loading game link…</strong>
             </div>
           </div>
         </div>
@@ -518,12 +518,11 @@
     </div>
   </div>
 
-  <!-- Socket.IO Client Library -->
-  <script src="/socket.io/socket.io.js"></script>
-
   <!-- Application Scripts -->
   <script src="js/audio.js"></script>
   <script src="js/cards.js"></script>
+  <script src="js/deployment.js"></script>
+  <script src="vendor/socket.io.min.js"></script>
   <script src="js/socket.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/lobby.js"></script>

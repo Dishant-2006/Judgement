@@ -275,16 +275,26 @@ class UIController {
   }
 
   async fetchServerInfo() {
+    const gameLinkEls = document.querySelectorAll(".lan-url-display");
+    const fallbackUrl = window.location.origin;
+    gameLinkEls.forEach((el) => {
+      el.innerText = fallbackUrl;
+    });
+
     try {
-      const res = await fetch("/api/info");
+      const backendUrl = window.JUDGEMENT_BACKEND_URL;
+      const res = await fetch(`${backendUrl}/api/info`);
+      if (!res.ok) throw new Error(`Server info returned ${res.status}`);
       const data = await res.json();
-      if (data && data.lanUrl) {
-        document.querySelectorAll(".lan-url-display").forEach((el) => {
-          el.innerText = data.lanUrl;
-        });
-      }
+      const gameUrl = window.JudgementDeployment.selectGameLink(
+        window.location,
+        data.lanUrl,
+      );
+      gameLinkEls.forEach((el) => {
+        el.innerText = gameUrl;
+      });
     } catch (e) {
-      // Offline mode fallback
+      // Keep the current frontend URL available if the backend is waking up.
     }
   }
 

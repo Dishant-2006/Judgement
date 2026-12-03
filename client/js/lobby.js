@@ -140,12 +140,12 @@ class LobbyController {
           .writeText(urlToCopy)
           .then(() => {
             window.uiController.showToast(
-              "LAN Game Link copied to clipboard!",
+              "Game link copied to clipboard!",
               "success",
             );
           })
           .catch(() => {
-            window.uiController.showToast(`LAN Link: ${urlToCopy}`, "info");
+            window.uiController.showToast(`Game link: ${urlToCopy}`, "info");
           });
       });
     }

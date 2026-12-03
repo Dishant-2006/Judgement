@@ -6,16 +6,15 @@ const express = require("express");
 const { Server } = require("socket.io");
 
 const { registerSocketHandlers, rooms } = require("./socket/handlers");
+const { createOriginPolicy } = require("./cors");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST"],
-  },
-  transports: ["websocket", "polling"],
-});
+
+// Blank FRONTEND_URL is a temporary permissive bootstrap. Configure it in
+// Render before production use; invalid configured origins fail startup.
+const originPolicy = createOriginPolicy(process.env.FRONTEND_URL || "");
+const io = new Server(server, originPolicy.createSocketOptions());
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const HOST = "0.0.0.0";
@@ -25,6 +24,9 @@ app.use(express.static(path.join(__dirname, "../client")));
 
 // Simple JSON parser
 app.use(express.json());
+
+// The Vercel frontend calls /api/info directly, outside Socket.IO's CORS handling.
+app.use("/api", originPolicy.createApiCorsMiddleware());
 
 // Health check endpoint for LAN diagnostic testing
 app.get("/health", (req, res) => {
