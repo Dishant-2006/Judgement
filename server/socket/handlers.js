@@ -1,9 +1,23 @@
 const crypto = require("crypto");
 const { Game, GAME_PHASES } = require("../game/Game");
 const { ROUND_PHASES } = require("../game/Round");
+const { ChatStore } = require("../chat-store");
 
 // In-memory store for active game rooms: roomCode -> Game
 const rooms = new Map();
+const chatStore = new ChatStore();
+const MAX_CHAT_LENGTH = 300;
+const CHAT_RATE_WINDOW_MS = 5000;
+const CHAT_RATE_LIMIT = 5;
+
+function sendChatHistory(socket, roomCode) {
+  socket.emit("chat:history", chatStore.get(roomCode));
+}
+
+function destroyRoom(roomCode) {
+  rooms.delete(roomCode);
+  chatStore.deleteRoom(roomCode);
+}
 
 // Helper to generate a clean, human-friendly 5-character room code
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excluded 0, O, 1, I for clarity
@@ -37,6 +51,62 @@ function registerSocketHandlers(io) {
   io.on("connection", (socket) => {
     let currentRoomCode = null;
     let currentPlayerId = null;
+    const chatSendTimes = [];
+
+    socket.on("chat:send", (payload, callback) => {
+      const reject = (code, error) => {
+        const response = { success: false, code, error };
+        socket.emit("chat:error", response);
+        if (typeof callback === "function") callback(response);
+      };
+
+      const roomCode = currentRoomCode;
+      const game = roomCode && rooms.get(roomCode);
+      const player = game && game.getPlayerById(currentPlayerId);
+      if (
+        !roomCode ||
+        !game ||
+        (game.phase !== GAME_PHASES.ROUND_ACTIVE &&
+          game.phase !== GAME_PHASES.ROUND_RESULT) ||
+        !player ||
+        !player.connected ||
+        player.socketId !== socket.id ||
+        !socket.rooms.has(roomCode)
+      ) {
+        return reject("NOT_IN_ROOM", "Join an active game room to send messages.");
+      }
+
+      if (!payload || typeof payload.message !== "string") {
+        return reject("INVALID_MESSAGE", "Enter a text message to send.");
+      }
+
+      const text = payload.message.trim();
+      if (!text) {
+        return reject("EMPTY_MESSAGE", "Message cannot be empty.");
+      }
+      if (text.length > MAX_CHAT_LENGTH) {
+        return reject("MESSAGE_TOO_LONG", `Messages are limited to ${MAX_CHAT_LENGTH} characters.`);
+      }
+
+      const now = Date.now();
+      while (chatSendTimes.length && chatSendTimes[0] <= now - CHAT_RATE_WINDOW_MS) {
+        chatSendTimes.shift();
+      }
+      if (chatSendTimes.length >= CHAT_RATE_LIMIT) {
+        return reject("RATE_LIMITED", "Slow down a moment before sending another message.");
+      }
+      chatSendTimes.push(now);
+
+      const message = chatStore.add(roomCode, {
+        id: crypto.randomUUID(),
+        senderId: player.id,
+        senderName: player.name,
+        text,
+        timestamp: now,
+      });
+      io.to(roomCode).emit("chat:message", message);
+      if (typeof callback === "function") callback({ success: true, id: message.id });
+    });
 
     /**
      * CREATE GAME
@@ -90,6 +160,7 @@ function registerSocketHandlers(io) {
             });
           }
 
+          sendChatHistory(socket, roomCode);
           broadcastGameState(io, game);
         } catch (err) {
           console.error("createGame error:", err);
@@ -141,6 +212,7 @@ function registerSocketHandlers(io) {
                 state,
               });
             }
+            sendChatHistory(socket, cleanCode);
             broadcastGameState(io, game);
             return;
           }
@@ -195,6 +267,7 @@ function registerSocketHandlers(io) {
           });
         }
 
+        sendChatHistory(socket, cleanCode);
         socket
           .to(cleanCode)
           .emit("playerJoined", { name: cleanName, playerId });
@@ -267,6 +340,7 @@ function registerSocketHandlers(io) {
           });
         }
 
+        sendChatHistory(socket, targetRoomCode);
         broadcastGameState(io, targetGame);
       } catch (err) {
         console.error("reconnectSession error:", err);
@@ -617,7 +691,7 @@ function registerSocketHandlers(io) {
       if (game.phase === GAME_PHASES.LOBBY) {
         game.removePlayer(currentPlayerId);
         if (game.players.length === 0) {
-          rooms.delete(roomCode);
+          destroyRoom(roomCode);
           console.log(`[ROOM ${roomCode}] Closed (empty lobby).`);
         } else {
           broadcastGameState(io, game);
@@ -651,7 +725,7 @@ function registerSocketHandlers(io) {
         if (game.phase === GAME_PHASES.LOBBY) {
           const anyConnected = game.players.some((p) => p.connected);
           if (!anyConnected) {
-            rooms.delete(currentRoomCode);
+            destroyRoom(currentRoomCode);
             console.log(
               `[ROOM ${currentRoomCode}] Destroyed (no connected players).`,
             );
@@ -669,4 +743,8 @@ function registerSocketHandlers(io) {
 module.exports = {
   registerSocketHandlers,
   rooms,
+  chatStore,
+  MAX_CHAT_LENGTH,
+  CHAT_RATE_LIMIT,
+  CHAT_RATE_WINDOW_MS,
 };

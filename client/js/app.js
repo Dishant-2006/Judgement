@@ -7,11 +7,13 @@ document.addEventListener("DOMContentLoaded", () => {
   window.uiController.init();
   window.lobbyController.init();
   window.gameController.init();
+  window.chatController.init();
   window.socketClient.init();
 
   // 2. Setup Screen Routing based on Game State
   window.socketClient.onState((state) => {
     if (!state) return;
+    window.chatController.updateGameState(state);
 
     const currentScreen =
       state.gamePhase === "LOBBY" ? "screen-lobby" : "screen-game";

@@ -15,6 +15,7 @@ class SocketClient {
   }
 
   init() {
+    if (this.socket) return;
     // Local Express and deployed Render endpoints are selected once above.
     this.socket = io(window.JUDGEMENT_BACKEND_URL, {
       reconnection: true,
@@ -27,6 +28,7 @@ class SocketClient {
     this.socket.on("connect", () => {
       this.connected = true;
       this.updateConnectionPill(true);
+      this.emitLocalEvent("connectionStatus", true);
       console.log("[SOCKET] Connected:", this.socket.id);
 
       // Attempt session restoration if session stored
@@ -36,12 +38,14 @@ class SocketClient {
     this.socket.on("disconnect", (reason) => {
       this.connected = false;
       this.updateConnectionPill(false);
+      this.emitLocalEvent("connectionStatus", false);
       console.warn("[SOCKET] Disconnected:", reason);
     });
 
     this.socket.on("connect_error", (error) => {
       this.connected = false;
       this.updateConnectionPill(false);
+      this.emitLocalEvent("connectionStatus", false);
       console.error("[SOCKET] Connection error:", error.message);
     });
 
@@ -65,6 +69,9 @@ class SocketClient {
       "roundCompleted",
       "gameReset",
       "gameEndedEarly",
+      "chat:message",
+      "chat:history",
+      "chat:error",
     ];
 
     forwardEvents.forEach((evt) => {
@@ -135,6 +142,21 @@ class SocketClient {
     if (listeners) {
       listeners.forEach((cb) => cb(data));
     }
+  }
+
+  sendChatMessage(message) {
+    if (!this.socket || !this.connected) {
+      return Promise.reject(new Error("Chat is reconnecting. Your message was kept."));
+    }
+    return new Promise((resolve, reject) => {
+      this.socket.timeout(10000).emit("chat:send", { message }, (timeoutError, response) => {
+        if (timeoutError) {
+          reject(new Error("Chat server did not respond. Redeploy the backend with chat support; your message was kept."));
+          return;
+        }
+        resolve(response || { success: false, error: "Message delivery failed." });
+      });
+    });
   }
 
   /* API Methods */

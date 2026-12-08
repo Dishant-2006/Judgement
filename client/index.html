@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/game.css" />
   <link rel="stylesheet" href="css/modal.css" />
   <link rel="stylesheet" href="css/redesign.css" />
+  <link rel="stylesheet" href="css/chat.css" />
 </head>
 <body>
   <div id="app">
@@ -143,6 +144,7 @@
     <!-- SCREEN 3: ACTIVE GAME TABLE                -->
     <!-- ========================================== -->
     <section id="screen-game" class="screen">
+      <div class="game-screen-layout">
       <div class="game-container">
         <!-- Top HUD Header -->
         <header class="game-header">
@@ -280,6 +282,42 @@
             <button id="btn-play-card" class="btn btn-primary" disabled>Play Selected Card 🂠</button>
           </div>
         </footer>
+      </div>
+      <aside id="game-chat-panel" class="game-chat-panel" aria-label="Game Chat" aria-hidden="false">
+        <header class="game-chat-header">
+          <div class="game-chat-heading">
+            <span class="game-chat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M7 10h9M7 14h6"/></svg></span>
+            <div class="game-chat-title-wrap">
+              <strong>Game Chat</strong>
+              <span id="chat-player-count" class="chat-player-count">0 online</span>
+            </div>
+            <span id="chat-unread-desktop" class="chat-unread-desktop" hidden>0</span>
+          </div>
+          <div class="chat-header-actions">
+            <span id="chat-connection-status" class="chat-connection-status">Connecting</span>
+            <button id="chat-panel-toggle" class="chat-icon-button" type="button" aria-label="Minimize game chat" aria-expanded="true">−</button>
+          </div>
+        </header>
+        <div class="chat-drag-indicator" aria-hidden="true"><span></span></div>
+        <ol id="chat-messages" class="chat-messages" role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions">
+          <li class="chat-loading-state">Loading recent messages…</li>
+        </ol>
+        <form id="chat-composer" class="chat-composer">
+          <label class="chat-sr-only" for="chat-input">Message players</label>
+          <textarea id="chat-input" name="message" rows="1" maxlength="300" placeholder="Message players..." autocomplete="off" disabled></textarea>
+          <button id="chat-send" class="chat-send-button" type="submit" aria-label="Send message" disabled><span aria-hidden="true">↑</span></button>
+          <div class="chat-composer-footer">
+            <span id="chat-feedback" class="chat-feedback" role="status" aria-live="polite"></span>
+            <span id="chat-character-count" class="chat-character-count">0/300</span>
+          </div>
+        </form>
+      </aside>
+      <button id="game-chat-launcher" class="game-chat-launcher" type="button" aria-label="Open game chat" aria-expanded="false" hidden>
+        <span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M7 10h9M7 14h6"/></svg></span>
+        <span id="chat-unread-badge" class="chat-unread-badge" hidden>0</span>
+      </button>
+      <div id="chat-incoming-preview" class="chat-incoming-preview" role="status" aria-live="polite"></div>
+      <button id="game-chat-backdrop" class="game-chat-backdrop" type="button" aria-label="Close game chat"></button>
       </div>
     </section>
 
@@ -515,6 +553,7 @@
   <script src="js/ui.js"></script>
   <script src="js/lobby.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/chat.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
